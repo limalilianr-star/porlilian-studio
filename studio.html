@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porlilian Content Studio — Sandbox Demo</title>
+<style>
+:root{--bg:#10101e;--bg2:#1d1030;--card:#1a1a2e;--gold:#d9a441;--gold2:#f0c569;
+--text:#f4efe6;--muted:#b9b3c9;--line:#3a3358;--ok:#7bd88f;--err:#ff8f8f}
+*{box-sizing:border-box}
+body{margin:0;font-family:Georgia,'Times New Roman',serif;color:var(--text);
+background:linear-gradient(160deg,var(--bg),var(--bg2));min-height:100vh}
+.wrap{max-width:880px;margin:0 auto;padding:28px 18px 60px}
+header{text-align:center;padding:18px 0 8px}
+.mark{font-size:44px;color:var(--gold);font-weight:bold}
+h1{font-size:26px;margin:6px 0 2px;color:var(--gold2);font-weight:normal;letter-spacing:2px}
+.sub{color:var(--muted);font-size:14px;margin:0}
+.demo-banner{background:#2a2140;border:1px solid var(--gold);color:var(--gold2);
+border-radius:10px;padding:10px 14px;text-align:center;font-size:14px;margin:16px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+padding:20px;margin:18px 0;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.card h2{margin:0 0 12px;font-size:18px;color:var(--gold2);font-weight:normal;letter-spacing:1px}
+.btn{display:inline-block;background:var(--gold);color:#1a1405;border:none;border-radius:9px;
+padding:11px 20px;font-size:15px;cursor:pointer;font-family:inherit;font-weight:bold}
+.btn.secondary{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+textarea,select,input[type=text],input[type=password]{width:100%;background:#12122a;
+border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px;
+font-size:15px;font-family:inherit;margin:4px 0 12px}
+label{font-size:14px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--gold2);font-size:16px;letter-spacing:1px}
+.note{font-size:13px;color:var(--muted)}
+.warn{font-size:13px;color:var(--gold2)}
+.account{display:flex;align-items:center;gap:14px}
+.avatar{width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);object-fit:cover;background:#12122a}
+.avatar-ph{width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);
+background:#12122a;display:flex;align-items:center;justify-content:center;
+color:var(--gold);font-size:24px;font-weight:bold}
+.account .name{font-size:19px;color:var(--gold2)}
+video.preview{width:270px;max-width:100%;aspect-ratio:9/16;border-radius:12px;
+border:1px solid var(--line);background:#000;object-fit:cover}
+.row{display:flex;gap:18px;flex-wrap:wrap}.col{flex:1;min-width:260px}
+.switch{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px;color:var(--text)}
+.switch input{width:20px;height:20px;accent-color:var(--gold)}
+.radio{display:flex;align-items:center;gap:10px;margin:6px 0 6px 30px;font-size:14px;color:var(--text)}
+.radio input{width:18px;height:18px;accent-color:var(--gold)}
+.status{background:#12122a;border:1px solid var(--line);border-radius:9px;padding:12px;
+font-size:14px;min-height:44px;color:var(--muted);white-space:pre-wrap}
+.status.err{color:var(--err);border-color:var(--err)}
+.status.ok{color:var(--ok)}
+.log{background:#0b0b1c;border:1px solid var(--line);border-radius:9px;padding:12px;
+font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;
+color:#cfc9e8;max-height:300px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.log .t{color:var(--gold)}
+.vitem{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.vitem:last-child{border-bottom:none}
+.vitem img{width:72px;height:96px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#12122a}
+.vitem .vt{color:var(--gold2);font-size:15px}
+.vitem .vd{color:var(--muted);font-size:13px;margin-top:3px}
+.hidden{display:none}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
+footer a{color:var(--gold2)}
+</style></head>
+<body><div class="wrap">
+<header><div class="mark">P</div><h1>PORLILIAN CONTENT STUDIO</h1>
+<p class="sub">Schedule and publish TikTok videos</p></header>
+
+<div class="demo-banner">Sandbox demo environment — this tool connects to TikTok's
+sandbox API with a test account. No public posts are made.</div>
+
+<div class="card"><details id="setupDetails">
+<summary>Sandbox setup</summary>
+<div style="margin-top:14px">
+<label for="clientKey">Sandbox client key</label>
+<input type="text" id="clientKey" autocomplete="off" spellcheck="false">
+<label for="clientSecret">Sandbox client secret</label>
+<input type="password" id="clientSecret" autocomplete="off" spellcheck="false">
+<p class="warn">Stored only in this browser. Sent only to TikTok's official API.</p>
+<div class="btnrow">
+<button class="btn" type="button" id="saveSetupBtn">Save in this browser</button>
+<button class="btn secondary" type="button" id="clearBtn">Disconnect &amp; clear</button>
+</div>
+<p class="note" id="setupStatus"></p>
+</div></details></div>
+
+<div class="card" id="connectCard"><h2>Connect your TikTok account</h2>
+<p style="color:var(--muted)">You will be redirected to TikTok to authorize this tool.
+We never receive your password.</p>
+<button class="btn" type="button" id="connectBtn">Connect TikTok account</button></div>
+
+<div class="card hidden" id="accountCard"><h2>Connected account</h2>
+<div class="account"><img class="avatar hidden" id="avatarImg" alt="Creator avatar">
+<div class="avatar-ph" id="avatarPh">P</div><div>
+<div class="name" id="accountName">Connected as …</div>
+<div style="color:var(--muted);font-size:13px">This is the account that will receive the post.</div>
+</div></div>
+<div class="btnrow">
+<button class="btn" type="button" id="loadOptionsBtn">Load posting options</button>
+<button class="btn secondary" type="button" id="listVideosBtn">List my videos</button>
+</div></div>
+
+<div class="card hidden" id="postCard"><h2>New post</h2>
+<p class="note" style="margin-top:0">Posting as <strong id="posterName" style="color:var(--gold2)"></strong></p>
+<div class="row">
+<div><video class="preview" id="videoPreview" src="test-video.mp4" controls muted playsinline></video>
+<div style="color:var(--muted);font-size:12px;margin-top:6px">Test video — Brazilian rice, step by step</div></div>
+<div class="col">
+<label for="caption">Caption (title)</label>
+<textarea id="caption" rows="3">Brazilian rice, step by step — demo test from Porlilian Content Studio</textarea>
+<label for="privacy">Privacy level</label>
+<select id="privacy"><option value="">Select privacy level</option></select>
+<label class="switch"><input type="checkbox" id="allowComment"> Allow comments</label>
+<label class="switch"><input type="checkbox" id="allowDuet"> Allow duet</label>
+<label class="switch"><input type="checkbox" id="allowStitch"> Allow stitch</label>
+<label class="switch"><input type="checkbox" id="brandToggle"> This post promotes a product or brand</label>
+<div id="brandOptions" class="hidden">
+<label class="radio"><input type="radio" name="brandKind" id="brandOwn" value="own"> Your brand</label>
+<label class="radio"><input type="radio" name="brandKind" id="brandThird" value="third"> Third-party brand</label>
+</div>
+<div class="btnrow">
+<button class="btn" type="button" id="publishBtn">Publish (Direct Post)</button>
+<button class="btn secondary" type="button" id="draftBtn">Send as draft (Upload)</button>
+</div></div></div></div>
+
+<div class="card"><h2>Publishing status</h2>
+<div class="status" id="statusBox">Nothing published yet in this session.</div></div>
+
+<div class="card hidden" id="videosCard"><h2>Videos on this account</h2>
+<div id="videosList"><p class="note">No videos loaded yet.</p></div></div>
+
+<div class="card"><h2>Activity log</h2>
+<div class="log" id="logBox"></div></div>
+
+<footer>Porlilian Content Studio —
+<a href="privacy.html">Privacy Policy</a> ·
+<a href="terms.html">Terms of Service</a></footer>
+</div>
+
+<script>
+'use strict';
+/* Porlilian Content Studio — 100% client-side sandbox demo.
+   Credentials and tokens live only in this browser's localStorage and are
+   sent only to TikTok's official API endpoints. They are never rendered. */
+var LS_KEY = 'pcs_key', LS_SECRET = 'pcs_secret', LS_TOKEN = 'pcs_token';
+var API = 'https://open.tiktokapis.com';
+var videoBlobPromise = null;
+
+function $(id) { return document.getElementById(id); }
+function pageUrl() { return window.location.origin + window.location.pathname; }
+function now() {
+  var d = new Date();
+  function p(n) { return (n < 10 ? '0' : '') + n; }
+  return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+function log(msg) {
+  var box = $('logBox');
+  var line = document.createElement('div');
+  var t = document.createElement('span');
+  t.className = 't'; t.textContent = '[' + now() + '] ';
+  line.appendChild(t);
+  line.appendChild(document.createTextNode(String(msg)));
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+function setStatus(msg, kind) {
+  var box = $('statusBox');
+  box.textContent = msg;
+  box.className = 'status' + (kind ? ' ' + kind : '');
+}
+function getKey() { return localStorage.getItem(LS_KEY) || ''; }
+function getSecret() { return localStorage.getItem(LS_SECRET) || ''; }
+function getToken() {
+  try { return JSON.parse(localStorage.getItem(LS_TOKEN) || 'null'); }
+  catch (e) { return null; }
+}
+function accessToken() { var t = getToken(); return t && t.access_token ? t.access_token : ''; }
+function apiError(json) {
+  if (json && json.error && json.error.code && json.error.code !== 'ok') {
+    return (json.error.message || json.error.code) + ' (code: ' + json.error.code + ')';
+  }
+  return null;
+}
+function fail(where, msg) {
+  log(where + ' failed: ' + msg);
+  setStatus(where + ' failed: ' + msg, 'err');
+}
+
+/* ---------- setup ---------- */
+function refreshSetupStatus() {
+  var saved = !!(getKey() && getSecret());
+  $('setupStatus').textContent = saved
+    ? 'Sandbox credentials are saved in this browser.'
+    : 'No sandbox credentials saved yet. Paste the sandbox client key and secret above.';
+  if (!saved) { $('setupDetails').open = true; }
+}
+$('saveSetupBtn').addEventListener('click', function () {
+  var k = $('clientKey').value.trim(), s = $('clientSecret').value.trim();
+  if (!k || !s) { log('Setup: client key and client secret are both required.'); return; }
+  localStorage.setItem(LS_KEY, k);
+  localStorage.setItem(LS_SECRET, s);
+  log('Setup: sandbox credentials saved in this browser.');
+  refreshSetupStatus();
+});
+$('clearBtn').addEventListener('click', function () {
+  localStorage.removeItem(LS_KEY);
+  localStorage.removeItem(LS_SECRET);
+  localStorage.removeItem(LS_TOKEN);
+  $('clientKey').value = ''; $('clientSecret').value = '';
+  log('Disconnected: saved credentials and token were cleared from this browser.');
+  setStatus('Disconnected. Connect a TikTok account to start again.');
+  showDisconnected();
+  refreshSetupStatus();
+});
+
+/* ---------- connect / OAuth ---------- */
+function showDisconnected() {
+  $('connectCard').classList.remove('hidden');
+  $('accountCard').classList.add('hidden');
+  $('postCard').classList.add('hidden');
+  $('videosCard').classList.add('hidden');
+}
+function showConnected() {
+  $('connectCard').classList.add('hidden');
+  $('accountCard').classList.remove('hidden');
+}
+$('connectBtn').addEventListener('click', function () {
+  var key = getKey();
+  if (!key || !getSecret()) {
+    $('setupDetails').open = true;
+    log('Connect: save the sandbox client key and secret first (Sandbox setup, above).');
+    setStatus('Please complete the Sandbox setup first, then connect your TikTok account.', 'err');
+    return;
+  }
+  var state = '';
+  try {
+    var buf = new Uint32Array(2);
+    window.crypto.getRandomValues(buf);
+    state = 'pcs' + buf[0].toString(16) + buf[1].toString(16);
+  } catch (e) { state = 'pcs' + String(Math.random()).slice(2); }
+  var url = 'https://www.tiktok.com/v2/auth/authorize/'
+    + '?client_key=' + encodeURIComponent(key)
+    + '&response_type=code'
+    + '&scope=' + encodeURIComponent('user.info.basic,video.publish,video.upload,video.list')
+    + '&redirect_uri=' + encodeURIComponent(pageUrl())
+    + '&state=' + encodeURIComponent(state);
+  log('Connect: redirecting to TikTok authorization…');
+  window.location.href = url;
+});
+
+function extractParam(name) {
+  var q = window.location.search.replace(/^\?/, '');
+  if (!q) { return null; }
+  var pairs = q.split('&');
+  for (var i = 0; i < pairs.length; i++) {
+    var idx = pairs[i].indexOf('=');
+    if (idx > 0 && pairs[i].slice(0, idx) === name) {
+      var v = pairs[i].slice(idx + 1);
+      /* TikTok may return the code with extra layers of URL encoding:
+         decode repeatedly until the value stops changing (max 3 passes). */
+      for (var pass = 0; pass < 3; pass++) {
+        try {
+          var d = decodeURIComponent(v);
+          if (d === v) { break; }
+          v = d;
+        } catch (e) { break; }
+      }
+      return v;
+    }
+  }
+  return null;
+}
+
+function exchangeCode(code) {
+  log('Authorization code received. Exchanging it for an access token…');
+  setStatus('Connecting: exchanging the authorization code with TikTok…');
+  var body = new URLSearchParams();
+  body.set('client_key', getKey());
+  body.set('client_secret', getSecret());
+  body.set('code', code);
+  body.set('grant_type', 'authorization_code');
+  body.set('redirect_uri', pageUrl());
+  return fetch(API + '/v2/oauth/token/', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: body.toString()
+  }).then(function (r) { return r.json(); }).then(function (json) {
+    var err = apiError(json);
+    if (err || !json.access_token) {
+      throw new Error(err || 'TikTok did not return an access token.');
+    }
+    localStorage.setItem(LS_TOKEN, JSON.stringify({
+      access_token: json.access_token,
+      open_id: json.open_id || '',
+      scope: json.scope || ''
+    }));
+    log('Token received and stored in this browser. Account connected.');
+    setStatus('TikTok account connected.');
+    enterConnected();
+  });
+}
+
+/* ---------- connected state ---------- */
+function authHeaders() {
+  return { 'Authorization': 'Bearer ' + accessToken(), 'Content-Type': 'application/json' };
+}
+function fetchUserInfo() {
+  log('Loading the connected account profile (user.info.basic)…');
+  return fetch(API + '/v2/user/info/?fields=open_id,display_name,avatar_url', {
+    headers: { 'Authorization': 'Bearer ' + accessToken() }
+  }).then(function (r) { return r.json(); }).then(function (json) {
+    var err = apiError(json);
+    if (err) { throw new Error(err); }
+    var u = (json.data && json.data.user) || {};
+    var name = u.display_name || 'TikTok creator';
+    $('accountName').textContent = 'Connected as ' + name;
+    $('posterName').textContent = name;
+    if (u.avatar_url) {
+      var img = $('avatarImg');
+      img.src = u.avatar_url;
+      img.classList.remove('hidden');
+      $('avatarPh').classList.add('hidden');
+    }
+    log('Connected as ' + name + '.');
+    return u;
+  });
+}
+function enterConnected() {
+  showConnected();
+  fetchUserInfo().catch(function (e) { fail('Load profile', e.message); });
+}
+$('loadOptionsBtn').addEventListener('click', function () {
+  log('Querying creator info to load the real posting options…');
+  setStatus('Loading posting options from TikTok…');
+  fetch(API + '/v2/post/publish/creator_info/query/', {
+    method: 'POST', headers: authHeaders(), body: '{}'
+  }).then(function (r) { return r.json(); }).then(function (json) {
+    var err = apiError(json);
+    if (err) { throw new Error(err); }
+    var d = json.data || {};
+    if (d.creator_nickname) {
+      $('posterName').textContent = d.creator_nickname;
+      log('Posting options loaded for ' + d.creator_nickname + '.');
+    }
+    var sel = $('privacy');
+    sel.innerHTML = '';
+    var first = document.createElement('option');
+    first.value = ''; first.textContent = 'Select privacy level';
+    sel.appendChild(first);
+    (d.privacy_level_options || []).forEach(function (opt) {
+      var o = document.createElement('option');
+      o.value = opt; o.textContent = opt;
+      sel.appendChild(o);
+    });
+    sel.selectedIndex = 0; /* nothing pre-selected, on purpose */
+    $('postCard').classList.remove('hidden');
+    setStatus('Posting options loaded. Choose a privacy level — none is pre-selected.');
+    log('Privacy options returned by TikTok: ' + (d.privacy_level_options || []).join(', ') + '.');
+  }).catch(function (e) { fail('Load posting options', e.message); });
+});
+
+/* ---------- video upload helpers ---------- */
+function getVideoBlob() {
+  if (!videoBlobPromise) {
+    videoBlobPromise = fetch('test-video.mp4').then(function (r) {
+      if (!r.ok) { throw new Error('Could not load test-video.mp4 from this site.'); }
+      return r.blob();
+    });
+  }
+  return videoBlobPromise;
+}
+function uploadBlob(uploadUrl, blob) {
+  log('Uploading the video file (' + blob.size + ' bytes)…');
+  return fetch(uploadUrl, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'video/mp4',
+      'Content-Range': 'bytes 0-' + (blob.size - 1) + '/' + blob.size
+    },
+    body: blob
+  }).then(function (r) {
+    if (!r.ok) { throw new Error('Upload failed with HTTP ' + r.status + '.'); }
+    log('Video file uploaded.');
+  });
+}
+function pollStatus(publishId, attempts) {
+  attempts = attempts || 0;
+  return fetch(API + '/v2/post/publish/status/fetch/', {
+    method: 'POST', headers: authHeaders(),
+    body: JSON.stringify({ publish_id: publishId })
+  }).then(function (r) { return r.json(); }).then(function (json) {
+    var err = apiError(json);
+    if (err) { throw new Error(err); }
+    var d = json.data || {};
+    var st = d.status || 'UNKNOWN';
+    log('Publish status: ' + st + '.');
+    setStatus('Publish status: ' + st + '…');
+    if (st === 'PUBLISH_COMPLETE') {
+      setStatus('Published! The video was posted to the connected account (sandbox: visible only to the creator).', 'ok');
+      log('Publish complete.');
+      return;
+    }
+    if (st === 'FAILED') {
+      throw new Error('Publishing failed' + (d.fail_reason ? ': ' + d.fail_reason : '.'));
+    }
+    if (attempts >= 60) { throw new Error('Timed out while waiting for the publish status.'); }
+    return new Promise(function (res) { setTimeout(res, 5000); })
+      .then(function () { return pollStatus(publishId, attempts + 1); });
+  });
+}
+
+/* ---------- publish / draft ---------- */
+$('brandToggle').addEventListener('change', function () {
+  $('brandOptions').classList.toggle('hidden', !$('brandToggle').checked);
+});
+function brandFlags() {
+  if (!$('brandToggle').checked) { return { brand_content_toggle: false, brand_organic_toggle: false }; }
+  if ($('brandThird').checked) { return { brand_content_toggle: true, brand_organic_toggle: false }; }
+  return { brand_content_toggle: false, brand_organic_toggle: true };
+}
+$('publishBtn').addEventListener('click', function () {
+  var privacy = $('privacy').value;
+  if (!privacy) {
+    log('Publish: no privacy level selected yet.');
+    setStatus('Please select a privacy level first — TikTok requires the creator to choose one for every post.', 'err');
+    return;
+  }
+  var flags = brandFlags();
+  var btn = $('publishBtn'); btn.disabled = true;
+  log('Publish: starting Direct Post…');
+  setStatus('Publishing: preparing the upload…');
+  getVideoBlob().then(function (blob) {
+    var postInfo = {
+      title: $('caption').value,
+      privacy_level: privacy,
+      disable_comment: !$('allowComment').checked,
+      disable_duet: !$('allowDuet').checked,
+      disable_stitch: !$('allowStitch').checked,
+      brand_content_toggle: flags.brand_content_toggle,
+      brand_organic_toggle: flags.brand_organic_toggle
+    };
+    var sourceInfo = {
+      source: 'FILE_UPLOAD',
+      video_size: blob.size,
+      chunk_size: blob.size,
+      total_chunk_count: 1
+    };
+    return fetch(API + '/v2/post/publish/video/init/', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ post_info: postInfo, source_info: sourceInfo })
+    }).then(function (r) { return r.json(); }).then(function (json) {
+      var err = apiError(json);
+      if (err) { throw new Error(err); }
+      var d = json.data || {};
+      log('Publish: upload session created. Sending the video file…');
+      return uploadBlob(d.upload_url, blob).then(function () { return d.publish_id; });
+    });
+  }).then(function (publishId) {
+    log('Publish: checking the publish status…');
+    return pollStatus(publishId, 0);
+  }).catch(function (e) { fail('Publish', e.message); })
+    .then(function () { btn.disabled = false; });
+});
+$('draftBtn').addEventListener('click', function () {
+  var btn = $('draftBtn'); btn.disabled = true;
+  log('Draft: sending the video to the creator\u2019s TikTok inbox as a draft…');
+  setStatus('Draft: preparing the upload…');
+  getVideoBlob().then(function (blob) {
+    var sourceInfo = {
+      source: 'FILE_UPLOAD',
+      video_size: blob.size,
+      chunk_size: blob.size,
+      total_chunk_count: 1
+    };
+    return fetch(API + '/v2/post/publish/inbox/video/init/', {
+      method: 'POST', headers: authHeaders(),
+      body: JSON.stringify({ source_info: sourceInfo })
+    }).then(function (r) { return r.json(); }).then(function (json) {
+      var err = apiError(json);
+      if (err) { throw new Error(err); }
+      return uploadBlob((json.data || {}).upload_url, blob);
+    });
+  }).then(function () {
+    setStatus('Sent to the creator\u2019s TikTok inbox as a draft. Open TikTok to finish the post there.', 'ok');
+    log('Draft: upload complete. The video is waiting in the TikTok inbox.');
+  }).catch(function (e) { fail('Send as draft', e.message); })
+    .then(function () { btn.disabled = false; });
+});
+
+/* ---------- list videos ---------- */
+$('listVideosBtn').addEventListener('click', function () {
+  log('Listing the account\u2019s videos (video.list)…');
+  fetch(API + '/v2/video/list/?fields=id,title,video_description,create_time,cover_image_url,share_url', {
+    method: 'POST', headers: authHeaders(),
+    body: JSON.stringify({ max_count: 10 })
+  }).then(function (r) { return r.json(); }).then(function (json) {
+    var err = apiError(json);
+    if (err) { throw new Error(err); }
+    var vids = (json.data && json.data.videos) || [];
+    var box = $('videosList');
+    box.innerHTML = '';
+    if (!vids.length) {
+      box.innerHTML = '<p class="note">No videos were returned for this account.</p>';
+    }
+    vids.forEach(function (v) {
+      var item = document.createElement('div');
+      item.className = 'vitem';
+      if (v.cover_image_url) {
+        var img = document.createElement('img');
+        img.src = v.cover_image_url; img.alt = 'Video cover';
+        item.appendChild(img);
+      }
+      var txt = document.createElement('div');
+      var title = document.createElement('div');
+      title.className = 'vt';
+      title.textContent = v.title || v.video_description || '(untitled video)';
+      txt.appendChild(title);
+      var when = document.createElement('div');
+      when.className = 'vd';
+      when.textContent = v.create_time
+        ? new Date(v.create_time * 1000).toLocaleString() : '';
+      txt.appendChild(when);
+      item.appendChild(txt);
+      box.appendChild(item);
+    });
+    $('videosCard').classList.remove('hidden');
+    log('Video list loaded: ' + vids.length + ' video(s).');
+  }).catch(function (e) { fail('List videos', e.message); });
+});
+
+/* ---------- boot ---------- */
+(function boot() {
+  log('Porlilian Content Studio (sandbox demo) loaded.');
+  if (getKey()) { $('clientKey').value = getKey(); }
+  if (getSecret()) { $('clientSecret').value = getSecret(); }
+  refreshSetupStatus();
+  var authError = extractParam('error');
+  var code = extractParam('code');
+  if (authError) {
+    fail('Authorization', 'TikTok returned an error: ' + authError);
+    window.history.replaceState({}, document.title, pageUrl());
+    return;
+  }
+  if (code) {
+    window.history.replaceState({}, document.title, pageUrl());
+    if (!getKey() || !getSecret()) {
+      fail('Connect', 'Authorization returned, but the sandbox credentials are missing in this browser. Save them in Sandbox setup and connect again.');
+      return;
+    }
+    exchangeCode(code).catch(function (e) { fail('Connect', e.message); });
+    return;
+  }
+  if (accessToken()) {
+    log('Saved connection found in this browser.');
+    enterConnected();
+  }
+})();
+</script>
+</body></html>
