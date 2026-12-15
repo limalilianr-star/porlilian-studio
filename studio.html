@@ -78,6 +78,7 @@ sandbox API with a test account. No public posts are made.</div>
 <div class="btnrow">
 <button class="btn" type="button" id="saveSetupBtn">Save in this browser</button>
 <button class="btn secondary" type="button" id="clearBtn">Disconnect &amp; clear</button>
+<button class="btn secondary" type="button" id="softClearBtn">Disconnect (keep credentials)</button>
 </div>
 <p class="note" id="setupStatus"></p>
 </div></details></div>
@@ -183,8 +184,13 @@ function setStatus(msg, kind) {
   box.textContent = msg;
   box.className = 'status' + (kind ? ' ' + kind : '');
 }
-function getKey() { return localStorage.getItem(LS_KEY) || ''; }
-function getSecret() { return localStorage.getItem(LS_SECRET) || ''; }
+function cleanCred(v) {
+  if (!v) { return ''; }
+  var parts = String(v).trim().split(/\s+/);
+  return parts[parts.length - 1].replace(/^["']+|["']+$/g, '');
+}
+function getKey() { return cleanCred(localStorage.getItem(LS_KEY) || ''); }
+function getSecret() { return cleanCred(localStorage.getItem(LS_SECRET) || ''); }
 function getToken() {
   try { return JSON.parse(localStorage.getItem(LS_TOKEN) || 'null'); }
   catch (e) { return null; }
@@ -210,7 +216,7 @@ function refreshSetupStatus() {
   if (!saved) { $('setupDetails').open = true; }
 }
 $('saveSetupBtn').addEventListener('click', function () {
-  var k = $('clientKey').value.trim(), s = $('clientSecret').value.trim();
+  var k = cleanCred($('clientKey').value), s = cleanCred($('clientSecret').value);
   if (!k || !s) { log('Setup: client key and client secret are both required.'); return; }
   localStorage.setItem(LS_KEY, k);
   localStorage.setItem(LS_SECRET, s);
@@ -223,6 +229,13 @@ $('clearBtn').addEventListener('click', function () {
   localStorage.removeItem(LS_TOKEN);
   $('clientKey').value = ''; $('clientSecret').value = '';
   log('Disconnected: saved credentials and token were cleared from this browser.');
+  setStatus('Disconnected. Connect a TikTok account to start again.');
+  showDisconnected();
+  refreshSetupStatus();
+});
+$('softClearBtn').addEventListener('click', function () {
+  localStorage.removeItem(LS_TOKEN);
+  log('Disconnected: connection cleared, saved credentials were kept.');
   setStatus('Disconnected. Connect a TikTok account to start again.');
   showDisconnected();
   refreshSetupStatus();
