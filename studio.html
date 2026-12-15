@@ -142,6 +142,23 @@ We never receive your password.</p>
    sent only to TikTok's official API endpoints. They are never rendered. */
 var LS_KEY = 'pcs_key', LS_SECRET = 'pcs_secret', LS_TOKEN = 'pcs_token';
 var API = 'https://open.tiktokapis.com';
+var RELAY = 'https://porlilian-relay.limalilianr.workers.dev';
+/* TikTok's posting endpoints do not answer browser CORS preflights, so the
+   posting calls go through our own relay, which forwards them unchanged to
+   the official API (including the user's Authorization header) and stores
+   nothing. Connect, profile and list calls stay direct. */
+function postUrl(path) {
+  return RELAY + '/relay/open.tiktokapis.com' + path;
+}
+function relayUploadUrl(uploadUrl) {
+  try {
+    var u = new URL(uploadUrl);
+    if (/(^|\.)(tiktokapis|tiktokcdn)\.com$/.test(u.hostname)) {
+      return RELAY + '/relay/' + u.hostname + u.pathname + u.search;
+    }
+  } catch (e) { /* keep the original URL */ }
+  return uploadUrl;
+}
 var videoBlobPromise = null;
 
 function $(id) { return document.getElementById(id); }
@@ -330,7 +347,7 @@ function enterConnected() {
 $('loadOptionsBtn').addEventListener('click', function () {
   log('Querying creator info to load the real posting options…');
   setStatus('Loading posting options from TikTok…');
-  fetch(API + '/v2/post/publish/creator_info/query/', {
+  fetch(postUrl('/v2/post/publish/creator_info/query/'), {
     method: 'POST', headers: authHeaders(), body: '{}'
   }).then(function (r) { return r.json(); }).then(function (json) {
     var err = apiError(json);
@@ -368,6 +385,7 @@ function getVideoBlob() {
   return videoBlobPromise;
 }
 function uploadBlob(uploadUrl, blob) {
+  uploadUrl = relayUploadUrl(uploadUrl);
   log('Uploading the video file (' + blob.size + ' bytes)…');
   return fetch(uploadUrl, {
     method: 'PUT',
@@ -383,7 +401,7 @@ function uploadBlob(uploadUrl, blob) {
 }
 function pollStatus(publishId, attempts) {
   attempts = attempts || 0;
-  return fetch(API + '/v2/post/publish/status/fetch/', {
+  return fetch(postUrl('/v2/post/publish/status/fetch/'), {
     method: 'POST', headers: authHeaders(),
     body: JSON.stringify({ publish_id: publishId })
   }).then(function (r) { return r.json(); }).then(function (json) {
@@ -443,7 +461,7 @@ $('publishBtn').addEventListener('click', function () {
       chunk_size: blob.size,
       total_chunk_count: 1
     };
-    return fetch(API + '/v2/post/publish/video/init/', {
+    return fetch(postUrl('/v2/post/publish/video/init/'), {
       method: 'POST', headers: authHeaders(),
       body: JSON.stringify({ post_info: postInfo, source_info: sourceInfo })
     }).then(function (r) { return r.json(); }).then(function (json) {
@@ -470,7 +488,7 @@ $('draftBtn').addEventListener('click', function () {
       chunk_size: blob.size,
       total_chunk_count: 1
     };
-    return fetch(API + '/v2/post/publish/inbox/video/init/', {
+    return fetch(postUrl('/v2/post/publish/inbox/video/init/'), {
       method: 'POST', headers: authHeaders(),
       body: JSON.stringify({ source_info: sourceInfo })
     }).then(function (r) { return r.json(); }).then(function (json) {
